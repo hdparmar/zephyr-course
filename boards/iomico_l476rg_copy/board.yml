@@ -1,0 +1,6 @@
+board:
+  name: iomico_l476rg_copy
+  full_name: IOMICO L476RG Copy
+  vendor: st
+  socs:
+    - name: stm32l476xx
