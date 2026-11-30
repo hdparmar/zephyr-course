@@ -1,0 +1,7 @@
+name: our_led_sensor_module
+
+build:
+  cmake: .
+  kconfig: Kconfig
+  settings:
+    dts_root: .

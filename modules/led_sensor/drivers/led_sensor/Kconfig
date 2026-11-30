@@ -1,0 +1,9 @@
+config OUR_LED_SENSOR
+	bool "Onboard LED sensor training driver"
+	default y
+	depends on SENSOR
+	depends on GPIO
+	depends on DT_HAS_OUR_LED_SENSOR_ENABLED
+	help
+	  Expose an onboard LED through the Sensor API for training.
+	  Fetch turns the LED on; channel get turns it off.

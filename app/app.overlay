@@ -1,5 +1,18 @@
+#include <zephyr/dt-bindings/gpio/gpio.h>
+
 / {
 	aliases {
 		app-led = &green_led_2;
 	};
+
+	led_sensor0: led-sensor {
+		compatible = "our,led-sensor";
+		gpios = <&gpioa 5 GPIO_ACTIVE_HIGH>;
+		status = "okay";
+	};
+};
+
+/* PA5 is also an SPI1 clock pin; reserving it for this LED exercise. */
+&spi1 {
+	status = "disabled";
 };

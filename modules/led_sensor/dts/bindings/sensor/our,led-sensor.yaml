@@ -1,0 +1,11 @@
+description: Onboard LED exposed through the Sensor API for training
+
+compatible: "our,led-sensor"
+
+include: base.yaml
+
+properties:
+  gpios:
+    type: phandle-array
+    required: true
+    description: GPIO controlling the onboard LED
