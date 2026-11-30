@@ -1,8 +1,14 @@
 #include <errno.h>
+#include <stdint.h>
+#include <stdlib.h>
+
+
 
 #include <zephyr/device.h>
 #include <zephyr/drivers/sensor.h>
 #include <zephyr/shell/shell.h>
+
+#include <our_drivers/led_sensor.h>
 
 #define LED_SENSOR_NODE DT_NODELABEL(led_sensor0)
 
@@ -81,6 +87,49 @@ static int cmd_sensor_read(const struct shell *sh,
 	return 0;
 }
 
+static int cmd_sensor_set(const struct shell *sh,
+			  size_t argc, char **argv)
+{
+	char *end;
+	long offset;
+	int ret;
+
+	if (argc != 2) {
+		shell_error(sh,
+			    "Usage: sensor set <value> (-1000 to 1000)");
+		return -EINVAL;
+	}
+
+	errno = 0;
+	offset = strtol(argv[1], &end, 10);
+
+	if (end == argv[1] || *end != '\0') {
+		shell_error(sh, "Invalid integer: '%s'", argv[1]);
+		return -EINVAL;
+	}
+
+	if (errno == ERANGE || offset < -1000 || offset > 1000) {
+		shell_error(sh, "Offset must be between -1000 and 1000");
+		return -ERANGE;
+	}
+
+	ret = check_sensor_ready(sh);
+	if (ret < 0) {
+		return ret;
+	}
+
+	ret = our_led_sensor_set_offset(led_sensor, (int32_t)offset);
+	if (ret < 0) {
+		shell_error(sh, "Setting offset failed: %d", ret);
+		return ret;
+	}
+
+	shell_print(sh, "Offset set to %d; fetch a new sample to apply",
+		    (int)offset);
+
+	return 0;
+}
+
 SHELL_STATIC_SUBCMD_SET_CREATE(sub_sensor,
 	SHELL_CMD_ARG(fetch, NULL, "Fetch a sample and turn the LED on",
 		      cmd_sensor_fetch, 1, 0),
@@ -88,6 +137,8 @@ SHELL_STATIC_SUBCMD_SET_CREATE(sub_sensor,
 		      cmd_sensor_info, 1, 0),
 	SHELL_CMD_ARG(read, NULL, "Read the cached sample and turn the LED off",
 		      cmd_sensor_read, 1, 0),
+    SHELL_CMD_ARG(set, NULL, "Set sample offset: sensor set <value>",
+    		  cmd_sensor_set, 1, 1),
 	SHELL_SUBCMD_SET_END
 );
 
