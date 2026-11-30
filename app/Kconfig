@@ -1,5 +1,14 @@
 source "Kconfig.zephyr"
 
+config APP_HEARTBEAT_PERIOD_MS
+	int "Application heartbeat sleep duration (ms)"
+	range 100 2000
+	default 500
+	help
+		Time in milliseconds between heartbeat LED toggles.
+		A complete on/off cycle takes approximately twice this duration.
+
+
 menuconfig LED_SUBSYSTEM
 	bool "LED Subsystem"
 	default y
