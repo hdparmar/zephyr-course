@@ -1,0 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
+
+config BOARD_IOMICO_L476RG_SCRATCH
+	select SOC_STM32L476XX
