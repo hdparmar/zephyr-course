@@ -5,6 +5,8 @@
 #include <zephyr/drivers/gpio.h>
 #include <zephyr/drivers/sensor.h>
 
+#include <our_drivers/led_sensor.h>
+
 #define DT_DRV_COMPAT our_led_sensor
 
 struct our_led_sensor_config {
@@ -13,7 +15,31 @@ struct our_led_sensor_config {
 
 struct our_led_sensor_data {
 	int32_t last_sample;
+	int32_t sample_offset;
 };
+
+int our_led_sensor_set_offset(const struct device *dev, int32_t offset)
+{
+	struct our_led_sensor_data *data;
+
+	if (dev == NULL) {
+		return -EINVAL;
+	}
+
+	if (!device_is_ready(dev)) {
+		return -ENODEV;
+	}
+
+	if (offset < -1000 || offset > 1000) {
+		return -ERANGE;
+	}
+
+	data = dev->data;
+	data->sample_offset = offset;
+
+	return 0;
+}
+
 
 static int our_led_sensor_init(const struct device *dev)
 {
@@ -42,7 +68,7 @@ static int our_led_sensor_sample_fetch(const struct device *dev,
 		return ret;
 	}
 
-	data->last_sample = 1;
+	data->last_sample = 1 + data->sample_offset;
 
 	return 0;
 }

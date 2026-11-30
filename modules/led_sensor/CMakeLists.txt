@@ -1,1 +1,3 @@
+zephyr_include_directories(include)
+
 add_subdirectory_ifdef(CONFIG_OUR_LED_SENSOR drivers/led_sensor)
